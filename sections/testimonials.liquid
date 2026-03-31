@@ -1,0 +1,224 @@
+{%- comment -%}
+  Testimonials — Auto-scrolling review cards from Indian car enthusiasts.
+{%- endcomment -%}
+
+<section class="testimonials section-padding" data-section-id="{{ section.id }}">
+  <div class="page-width">
+    <div class="section-header reveal">
+      <span class="section-header__tag">Reviews</span>
+      <h2 class="section-header__heading">{{ section.settings.heading | default: 'What Our Drivers Say' }}</h2>
+    </div>
+
+    <div class="testimonials__carousel carousel reveal">
+      <div class="testimonials__track carousel__track" data-testimonials-track>
+        {%- for block in section.blocks -%}
+          <div class="testimonials__slide carousel__slide" {{ block.shopify_attributes }}>
+            <div class="testimonials__card">
+              {%- comment -%} Stars {%- endcomment -%}
+              <div class="testimonials__stars" aria-label="{{ block.settings.rating }} out of 5 stars">
+                {%- for i in (1..5) -%}
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="{% if i <= block.settings.rating %}var(--color-gold){% else %}var(--color-border){% endif %}" aria-hidden="true">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                  </svg>
+                {%- endfor -%}
+              </div>
+
+              <blockquote class="testimonials__quote">
+                "{{ block.settings.quote }}"
+              </blockquote>
+
+              <div class="testimonials__author">
+                <strong class="testimonials__name">{{ block.settings.author_name }}</strong>
+                <span class="testimonials__car">{{ block.settings.car_details }}</span>
+              </div>
+            </div>
+          </div>
+        {%- endfor -%}
+      </div>
+
+      {%- if section.blocks.size > 1 -%}
+        <div class="carousel__nav">
+          <button class="carousel__btn" data-testimonial-prev aria-label="Previous review">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button class="carousel__btn" data-testimonial-next aria-label="Next review">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+<style>
+  .testimonials {
+    background: var(--color-bg-secondary);
+  }
+
+  .testimonials__track {
+    padding-bottom: var(--space-md);
+  }
+
+  .testimonials__slide {
+    width: 340px;
+    flex-shrink: 0;
+  }
+
+  @media (min-width: 768px) {
+    .testimonials__slide {
+      width: 400px;
+    }
+  }
+
+  .testimonials__card {
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-xl);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    height: 100%;
+  }
+
+  .testimonials__stars {
+    display: flex;
+    gap: 2px;
+  }
+
+  .testimonials__quote {
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: var(--color-text);
+    flex: 1;
+  }
+
+  .testimonials__author {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .testimonials__name {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--color-text);
+  }
+
+  .testimonials__car {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+  }
+</style>
+
+<script>
+  /* Auto-scroll + prev/next buttons */
+  (function () {
+    var track   = document.querySelector('[data-testimonials-track]');
+    var prevBtn = document.querySelector('[data-testimonial-prev]');
+    var nextBtn = document.querySelector('[data-testimonial-next]');
+    if (!track) return;
+
+    var scrollAmount = 420;
+    var autoplayInterval;
+
+    function startAutoplay() {
+      autoplayInterval = setInterval(function () {
+        if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 10) {
+          track.scrollTo({ left: 0, behavior: 'smooth' });
+        } else {
+          track.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+        }
+      }, 4000);
+    }
+
+    function stopAutoplay() {
+      clearInterval(autoplayInterval);
+    }
+
+    startAutoplay();
+
+    track.addEventListener('mouseenter', stopAutoplay);
+    track.addEventListener('mouseleave', startAutoplay);
+    track.addEventListener('touchstart', stopAutoplay, { passive: true });
+
+    if (prevBtn) {
+      prevBtn.addEventListener('click', function () {
+        stopAutoplay();
+        track.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener('click', function () {
+        stopAutoplay();
+        track.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+      });
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Testimonials",
+  "tag": "section",
+  "class": "section-testimonials",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "What Our Drivers Say"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review",
+      "limit": 12,
+      "settings": [
+        {
+          "type": "range",
+          "id": "rating",
+          "label": "Star rating",
+          "min": 1,
+          "max": 5,
+          "default": 5
+        },
+        {
+          "type": "textarea",
+          "id": "quote",
+          "label": "Review text",
+          "default": "Absolutely stunning alloys! Transformed the look of my car completely. Fitment was perfect and the finish quality is top-notch."
+        },
+        {
+          "type": "text",
+          "id": "author_name",
+          "label": "Name",
+          "default": "Rahul S."
+        },
+        {
+          "type": "text",
+          "id": "car_details",
+          "label": "Car details",
+          "default": "Hyundai Creta 2023 — 17\" Gunmetal"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Testimonials",
+      "blocks": [
+        { "type": "review", "settings": { "rating": 5, "quote": "Absolutely stunning alloys! Transformed the look of my car completely. Fitment was perfect and the finish quality is top-notch.", "author_name": "Rahul S.", "car_details": "Hyundai Creta 2023 — 17\" Gunmetal" } },
+        { "type": "review", "settings": { "rating": 5, "quote": "Was skeptical about buying alloys online but AlloyKraft delivered beyond expectations. The 3D preview helped me pick the perfect set. Pan India delivery was quick too!", "author_name": "Priya M.", "car_details": "Tata Nexon 2024 — 16\" Matte Black" } },
+        { "type": "review", "settings": { "rating": 4, "quote": "Great value for money. JWL certified gives confidence. Only wish they had more sizes for Fortuner. Will definitely buy again for my next car.", "author_name": "Vikram J.", "car_details": "Maruti Swift 2022 — 15\" Gloss Silver" } },
+        { "type": "review", "settings": { "rating": 5, "quote": "The EMI option made it so easy to upgrade. My Thar looks absolutely beast mode now. Getting compliments everywhere I go!", "author_name": "Arjun K.", "car_details": "Mahindra Thar 2023 — 18\" Bronze" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

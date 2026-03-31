@@ -1,0 +1,83 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero-3d",
+      "settings": {
+        "tag_text": "New Season Collection",
+        "heading": "Upgrade Your Ride. Own The Road.",
+        "subheading": "Premium imported alloy wheels — engineered for performance, designed for style.",
+        "cta_primary_text": "Shop Best Sellers",
+        "cta_secondary_text": "Find Your Fitment"
+      },
+      "blocks": {
+        "stat_1": { "type": "stat", "settings": { "stat_value": "50+", "stat_label": "Designs" } },
+        "stat_2": { "type": "stat", "settings": { "stat_value": "10K+", "stat_label": "Happy Drivers" } },
+        "stat_3": { "type": "stat", "settings": { "stat_value": "100%", "stat_label": "JWL Certified" } }
+      },
+      "block_order": ["stat_1", "stat_2", "stat_3"]
+    },
+    "trust_strip": {
+      "type": "trust-strip",
+      "blocks": {
+        "trust_1": { "type": "trust_item", "settings": { "icon": "certified", "title": "JWL Certified", "description": "International safety standard" } },
+        "trust_2": { "type": "trust_item", "settings": { "icon": "delivery", "title": "Pan India Delivery", "description": "Free shipping over ₹9,999" } },
+        "trust_3": { "type": "trust_item", "settings": { "icon": "returns", "title": "7-Day Returns", "description": "Hassle-free return policy" } },
+        "trust_4": { "type": "trust_item", "settings": { "icon": "emi", "title": "Easy EMI", "description": "Starting ₹999/month" } }
+      },
+      "block_order": ["trust_1", "trust_2", "trust_3", "trust_4"]
+    },
+    "featured_products": {
+      "type": "featured-products",
+      "settings": {
+        "tag": "Top Picks",
+        "heading": "Best Sellers",
+        "subheading": "The alloys our customers love most — track-tested & street-approved.",
+        "products_limit": 6,
+        "show_view_all": true
+      }
+    },
+    "fitment_finder": {
+      "type": "fitment-finder",
+      "settings": {
+        "heading": "Find Your Perfect Fit",
+        "subheading": "Select your car details to see compatible alloy wheels"
+      }
+    },
+    "testimonials": {
+      "type": "testimonials",
+      "settings": {
+        "heading": "What Our Drivers Say"
+      },
+      "blocks": {
+        "review_1": { "type": "review", "settings": { "rating": 5, "quote": "Absolutely stunning alloys! Transformed the look of my car completely. Fitment was perfect and the finish quality is top-notch.", "author_name": "Rahul S.", "car_details": "Hyundai Creta 2023 — 17\" Gunmetal" } },
+        "review_2": { "type": "review", "settings": { "rating": 5, "quote": "Was skeptical about buying alloys online but AlloyKraft delivered beyond expectations. The 3D preview helped me pick the perfect set.", "author_name": "Priya M.", "car_details": "Tata Nexon 2024 — 16\" Matte Black" } },
+        "review_3": { "type": "review", "settings": { "rating": 4, "quote": "Great value for money. JWL certified gives confidence. Will definitely buy again for my next car.", "author_name": "Vikram J.", "car_details": "Maruti Swift 2022 — 15\" Gloss Silver" } },
+        "review_4": { "type": "review", "settings": { "rating": 5, "quote": "The EMI option made it so easy to upgrade. My Thar looks absolutely beast mode now!", "author_name": "Arjun K.", "car_details": "Mahindra Thar 2023 — 18\" Bronze" } }
+      },
+      "block_order": ["review_1", "review_2", "review_3", "review_4"]
+    },
+    "instagram": {
+      "type": "instagram-feed",
+      "settings": {
+        "heading": "On The Road"
+      },
+      "blocks": {
+        "ig_1": { "type": "image" },
+        "ig_2": { "type": "image" },
+        "ig_3": { "type": "image" },
+        "ig_4": { "type": "image" },
+        "ig_5": { "type": "image" },
+        "ig_6": { "type": "image" }
+      },
+      "block_order": ["ig_1", "ig_2", "ig_3", "ig_4", "ig_5", "ig_6"]
+    }
+  },
+  "order": [
+    "hero",
+    "trust_strip",
+    "featured_products",
+    "fitment_finder",
+    "testimonials",
+    "instagram"
+  ]
+}

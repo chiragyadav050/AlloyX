@@ -1,0 +1,259 @@
+{%- comment -%}
+  Fitment Finder — Interactive car make/model/year selector.
+  Uses product metafields for compatibility data.
+  The cascading dropdowns are driven by JS from a JSON data source.
+{%- endcomment -%}
+
+<section id="fitment-finder" class="fitment-finder section-padding" data-section-id="{{ section.id }}">
+  <div class="page-width">
+    <div class="section-header reveal">
+      <span class="section-header__tag">Compatibility Tool</span>
+      <h2 class="section-header__heading">{{ section.settings.heading | default: 'Find Your Perfect Fit' }}</h2>
+      <p class="section-header__subheading">{{ section.settings.subheading | default: 'Select your car details to see compatible alloy wheels' }}</p>
+    </div>
+
+    <div class="fitment-finder__card card reveal" style="max-width: 720px; margin-inline: auto;">
+      <div class="fitment-finder__inner">
+        <div class="fitment-finder__selects">
+          <div class="select-wrap">
+            <select class="select" id="fitment-make" data-fitment="make">
+              <option value="">{{ 'fitment.make' | t }}</option>
+            </select>
+          </div>
+          <div class="select-wrap">
+            <select class="select" id="fitment-model" data-fitment="model" disabled>
+              <option value="">{{ 'fitment.model' | t }}</option>
+            </select>
+          </div>
+          <div class="select-wrap">
+            <select class="select" id="fitment-year" data-fitment="year" disabled>
+              <option value="">{{ 'fitment.year' | t }}</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn btn--primary btn--lg fitment-finder__btn" id="fitment-search" disabled>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          {{ 'fitment.search_btn' | t }}
+        </button>
+      </div>
+
+      <div class="fitment-finder__results" id="fitment-results" hidden>
+        <p class="fitment-finder__results-msg" id="fitment-msg"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .fitment-finder {
+    background: var(--color-bg);
+  }
+
+  .fitment-finder__card {
+    padding: var(--space-2xl);
+  }
+
+  .fitment-finder__inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+  }
+
+  .fitment-finder__selects {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-md);
+  }
+
+  @media (max-width: 599px) {
+    .fitment-finder__selects {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .fitment-finder__btn {
+    width: 100%;
+  }
+
+  .fitment-finder__results {
+    margin-top: var(--space-lg);
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .fitment-finder__results-msg {
+    text-align: center;
+    color: var(--color-text-muted);
+    font-size: 0.95rem;
+  }
+</style>
+
+<script>
+  /**
+   * Fitment Finder — cascading dropdowns.
+   *
+   * Data source: A JSON file or metaobject entries.
+   * For the MVP, we define a sample fitment map inline.
+   * In production, replace with a fetch to a Shopify metaobject API
+   * or a static JSON asset (e.g. fitment-data.json uploaded to Files).
+   */
+  (function () {
+    'use strict';
+
+    /* ---- Sample fitment data (replace with real data) ---- */
+    var FITMENT_DATA = {
+      'Maruti Suzuki': {
+        'Swift':    { years: ['2024','2023','2022','2021','2020','2019','2018'], pcd: '4x100' },
+        'Baleno':   { years: ['2024','2023','2022','2021','2020','2019'],       pcd: '4x100' },
+        'Brezza':   { years: ['2024','2023','2022','2021','2020'],              pcd: '5x114.3' },
+        'Ciaz':     { years: ['2023','2022','2021','2020','2019','2018'],       pcd: '4x100' },
+        'Ertiga':   { years: ['2024','2023','2022','2021','2020','2019'],       pcd: '5x114.3' }
+      },
+      'Hyundai': {
+        'i20':      { years: ['2024','2023','2022','2021','2020'],              pcd: '4x100' },
+        'Creta':    { years: ['2024','2023','2022','2021','2020','2019'],       pcd: '5x114.3' },
+        'Venue':    { years: ['2024','2023','2022','2021','2020','2019'],       pcd: '5x114.3' },
+        'Verna':    { years: ['2024','2023','2022','2021','2020'],              pcd: '4x100' },
+        'Tucson':   { years: ['2024','2023','2022'],                            pcd: '5x114.3' }
+      },
+      'Tata': {
+        'Nexon':    { years: ['2024','2023','2022','2021','2020'],              pcd: '5x114.3' },
+        'Harrier':  { years: ['2024','2023','2022','2021','2020','2019'],       pcd: '5x114.3' },
+        'Punch':    { years: ['2024','2023','2022','2021'],                     pcd: '4x100' },
+        'Altroz':   { years: ['2024','2023','2022','2021','2020'],              pcd: '4x100' },
+        'Safari':   { years: ['2024','2023','2022','2021'],                     pcd: '5x114.3' }
+      },
+      'Mahindra': {
+        'Thar':     { years: ['2024','2023','2022','2021','2020'],              pcd: '5x114.3' },
+        'XUV700':   { years: ['2024','2023','2022','2021'],                     pcd: '5x114.3' },
+        'Scorpio-N': { years: ['2024','2023','2022'],                           pcd: '6x139.7' },
+        'XUV300':   { years: ['2024','2023','2022','2021','2020','2019'],       pcd: '4x100' }
+      },
+      'Honda': {
+        'City':     { years: ['2024','2023','2022','2021','2020','2019','2018'], pcd: '4x100' },
+        'Amaze':    { years: ['2024','2023','2022','2021','2020','2019'],       pcd: '4x100' },
+        'Elevate':  { years: ['2024','2023'],                                   pcd: '5x114.3' }
+      },
+      'Toyota': {
+        'Innova Crysta':  { years: ['2024','2023','2022','2021','2020'],       pcd: '5x114.3' },
+        'Fortuner':       { years: ['2024','2023','2022','2021','2020','2019'], pcd: '6x139.7' },
+        'Glanza':         { years: ['2024','2023','2022'],                     pcd: '4x100' },
+        'Urban Cruiser Hyryder': { years: ['2024','2023','2022'],              pcd: '5x114.3' }
+      },
+      'Kia': {
+        'Seltos':   { years: ['2024','2023','2022','2021','2020','2019'],       pcd: '5x114.3' },
+        'Sonet':    { years: ['2024','2023','2022','2021','2020'],              pcd: '5x114.3' },
+        'Carens':   { years: ['2024','2023','2022'],                            pcd: '5x114.3' }
+      }
+    };
+
+    var makeSelect   = document.getElementById('fitment-make');
+    var modelSelect  = document.getElementById('fitment-model');
+    var yearSelect   = document.getElementById('fitment-year');
+    var searchBtn    = document.getElementById('fitment-search');
+    var resultsDiv   = document.getElementById('fitment-results');
+    var msgEl        = document.getElementById('fitment-msg');
+
+    if (!makeSelect) return;
+
+    /* Populate makes */
+    Object.keys(FITMENT_DATA).sort().forEach(function (make) {
+      var opt = document.createElement('option');
+      opt.value = make;
+      opt.textContent = make;
+      makeSelect.appendChild(opt);
+    });
+
+    makeSelect.addEventListener('change', function () {
+      var make = this.value;
+      modelSelect.innerHTML = '<option value="">Select Model</option>';
+      yearSelect.innerHTML  = '<option value="">Select Year</option>';
+      modelSelect.disabled  = true;
+      yearSelect.disabled   = true;
+      searchBtn.disabled    = true;
+      resultsDiv.hidden     = true;
+
+      if (make && FITMENT_DATA[make]) {
+        Object.keys(FITMENT_DATA[make]).sort().forEach(function (model) {
+          var opt = document.createElement('option');
+          opt.value = model;
+          opt.textContent = model;
+          modelSelect.appendChild(opt);
+        });
+        modelSelect.disabled = false;
+      }
+    });
+
+    modelSelect.addEventListener('change', function () {
+      var make  = makeSelect.value;
+      var model = this.value;
+      yearSelect.innerHTML = '<option value="">Select Year</option>';
+      yearSelect.disabled  = true;
+      searchBtn.disabled   = true;
+      resultsDiv.hidden    = true;
+
+      if (model && FITMENT_DATA[make] && FITMENT_DATA[make][model]) {
+        FITMENT_DATA[make][model].years.forEach(function (year) {
+          var opt = document.createElement('option');
+          opt.value = year;
+          opt.textContent = year;
+          yearSelect.appendChild(opt);
+        });
+        yearSelect.disabled = false;
+      }
+    });
+
+    yearSelect.addEventListener('change', function () {
+      searchBtn.disabled = !this.value;
+      resultsDiv.hidden  = true;
+    });
+
+    searchBtn.addEventListener('click', function () {
+      var make  = makeSelect.value;
+      var model = modelSelect.value;
+      var year  = yearSelect.value;
+      if (!make || !model || !year) return;
+
+      var info = FITMENT_DATA[make][model];
+      var pcd  = info ? info.pcd : '';
+
+      /* Redirect to collection filtered by PCD tag */
+      if (pcd) {
+        window.location.href = '/collections/all/' + encodeURIComponent(pcd);
+      } else {
+        resultsDiv.hidden = false;
+        msgEl.textContent = 'No matching wheels found. Contact us on WhatsApp for help!';
+      }
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Fitment Finder",
+  "tag": "section",
+  "class": "section-fitment-finder",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Find Your Perfect Fit"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Select your car details to see compatible alloy wheels"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Fitment Finder"
+    }
+  ]
+}
+{% endschema %}

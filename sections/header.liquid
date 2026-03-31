@@ -1,0 +1,382 @@
+{%- comment -%}
+  Site Header — Sticky, transparent on hero, dark on scroll.
+  Includes logo, navigation, search, and cart toggle.
+{%- endcomment -%}
+
+{%- liquid
+  assign logo = settings.logo
+  assign logo_width = settings.logo_width | default: 140
+  assign brand_name = settings.brand_name | default: shop.name
+-%}
+
+<header class="site-header" data-section-id="{{ section.id }}" data-section-type="header">
+  <div class="site-header__inner page-width">
+
+    {%- comment -%} Mobile menu toggle {%- endcomment -%}
+    <button
+      class="site-header__menu-toggle"
+      data-menu-toggle
+      aria-controls="mobile-menu"
+      aria-expanded="false"
+      aria-label="{{ 'accessibility.open_menu' | t }}"
+    >
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <line x1="3" y1="12" x2="21" y2="12"/>
+        <line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+
+    {%- comment -%} Logo {%- endcomment -%}
+    <div class="site-header__logo">
+      <a href="/" aria-label="{{ brand_name }} — Home">
+        {%- if logo -%}
+          {{ logo | image_url: width: logo_width | image_tag:
+            alt: brand_name,
+            loading: 'eager',
+            width: logo_width,
+            class: 'site-header__logo-img'
+          }}
+        {%- else -%}
+          <span class="site-header__logo-text">{{ brand_name }}</span>
+        {%- endif -%}
+      </a>
+    </div>
+
+    {%- comment -%} Desktop navigation {%- endcomment -%}
+    <nav class="site-header__nav" aria-label="Main navigation">
+      <ul class="site-header__menu">
+        {%- for link in section.settings.menu.links -%}
+          <li class="site-header__menu-item{% if link.links.size > 0 %} has-dropdown{% endif %}{% if link.active %} is-active{% endif %}">
+            <a href="{{ link.url }}" class="site-header__link"{% if link.current %} aria-current="page"{% endif %}>
+              {{ link.title }}
+            </a>
+            {%- if link.links.size > 0 -%}
+              <div class="site-header__dropdown">
+                <ul class="site-header__dropdown-list">
+                  {%- for child in link.links -%}
+                    <li>
+                      <a href="{{ child.url }}" class="site-header__dropdown-link">{{ child.title }}</a>
+                    </li>
+                  {%- endfor -%}
+                </ul>
+              </div>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    </nav>
+
+    {%- comment -%} Right actions {%- endcomment -%}
+    <div class="site-header__actions">
+      {%- comment -%} Search {%- endcomment -%}
+      <a href="/search" class="site-header__action" aria-label="{{ 'general.search' | t }}">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+      </a>
+
+      {%- comment -%} Account {%- endcomment -%}
+      <a href="/account" class="site-header__action site-header__action--desktop" aria-label="Account">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+      </a>
+
+      {%- comment -%} Cart {%- endcomment -%}
+      <button class="site-header__action site-header__cart-btn" data-cart-toggle aria-label="{{ 'accessibility.open_cart' | t }}">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <path d="M16 10a4 4 0 0 1-8 0"/>
+        </svg>
+        <span class="site-header__cart-count" data-cart-count{% if cart.item_count == 0 %} style="display:none"{% endif %}>
+          {{ cart.item_count }}
+        </span>
+      </button>
+    </div>
+
+  </div>
+
+  {%- comment -%} Mobile menu panel {%- endcomment -%}
+  <div id="mobile-menu" class="mobile-menu" aria-label="Mobile navigation">
+    <div class="mobile-menu__inner">
+      <ul class="mobile-menu__list">
+        {%- for link in section.settings.menu.links -%}
+          <li class="mobile-menu__item">
+            <a href="{{ link.url }}" class="mobile-menu__link">{{ link.title }}</a>
+            {%- if link.links.size > 0 -%}
+              <ul class="mobile-menu__sub">
+                {%- for child in link.links -%}
+                  <li><a href="{{ child.url }}" class="mobile-menu__sub-link">{{ child.title }}</a></li>
+                {%- endfor -%}
+              </ul>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    </div>
+  </div>
+  <div id="menu-overlay" class="overlay"></div>
+</header>
+
+<style>
+  /* ---- Header ---- */
+
+  .site-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    height: var(--header-height);
+    transition: background var(--duration-mid), box-shadow var(--duration-mid), height var(--duration-mid);
+  }
+
+  .site-header.is-scrolled {
+    background: color-mix(in srgb, var(--color-bg) 95%, transparent);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 1px 0 var(--color-border);
+    height: 60px;
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 100%;
+    gap: var(--space-xl);
+  }
+
+  /* Logo */
+  .site-header__logo a {
+    display: flex;
+    align-items: center;
+  }
+
+  .site-header__logo-text {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 1.3rem;
+    letter-spacing: -0.02em;
+    color: var(--color-text);
+    white-space: nowrap;
+  }
+
+  .site-header__logo-img {
+    height: auto;
+  }
+
+  /* Desktop nav */
+  .site-header__nav {
+    display: none;
+    flex: 1;
+    justify-content: center;
+  }
+
+  @media (min-width: 960px) {
+    .site-header__nav {
+      display: flex;
+    }
+    .site-header__menu-toggle {
+      display: none;
+    }
+  }
+
+  .site-header__menu {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+
+  .site-header__link {
+    display: block;
+    padding: var(--space-sm) var(--space-md);
+    font-family: var(--font-heading);
+    font-weight: 500;
+    font-size: 0.9rem;
+    letter-spacing: 0.01em;
+    color: var(--color-text-muted);
+    transition: color var(--duration-fast);
+    position: relative;
+  }
+
+  .site-header__link:hover,
+  .site-header__menu-item.is-active > .site-header__link {
+    color: var(--color-text);
+  }
+
+  .site-header__menu-item.is-active > .site-header__link::after {
+    content: '';
+    position: absolute;
+    bottom: 4px;
+    left: var(--space-md);
+    right: var(--space-md);
+    height: 2px;
+    background: var(--color-gold);
+    border-radius: 1px;
+  }
+
+  /* Dropdown */
+  .site-header__dropdown {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%) translateY(8px);
+    min-width: 200px;
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-sm);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--duration-mid), transform var(--duration-mid), visibility var(--duration-mid);
+    pointer-events: none;
+  }
+
+  .site-header__menu-item:hover > .site-header__dropdown {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+    pointer-events: auto;
+  }
+
+  .site-header__dropdown-link {
+    display: block;
+    padding: var(--space-sm) var(--space-md);
+    font-size: 0.88rem;
+    color: var(--color-text-muted);
+    border-radius: var(--radius-sm);
+    transition: color var(--duration-fast), background var(--duration-fast);
+  }
+
+  .site-header__dropdown-link:hover {
+    color: var(--color-text);
+    background: color-mix(in srgb, var(--color-text) 5%, transparent);
+  }
+
+  /* Right actions */
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  .site-header__action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    color: var(--color-text-muted);
+    transition: color var(--duration-fast);
+    border-radius: var(--radius-sm);
+  }
+
+  .site-header__action:hover {
+    color: var(--color-text);
+  }
+
+  .site-header__action--desktop {
+    display: none;
+  }
+
+  @media (min-width: 960px) {
+    .site-header__action--desktop {
+      display: flex;
+    }
+  }
+
+  .site-header__cart-btn {
+    position: relative;
+  }
+
+  .site-header__cart-count {
+    position: absolute;
+    top: 4px;
+    right: 2px;
+    min-width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 700;
+    background: var(--color-red);
+    color: #fff;
+    border-radius: var(--radius-full);
+    padding: 0 4px;
+  }
+
+  /* Mobile menu toggle */
+  .site-header__menu-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    color: var(--color-text);
+  }
+
+  /* ---- Mobile Menu ---- */
+
+  .mobile-menu {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 300px;
+    max-width: 85vw;
+    background: var(--color-bg-secondary);
+    z-index: 999;
+    transform: translateX(-100%);
+    transition: transform var(--duration-mid) var(--ease-out);
+    overflow-y: auto;
+    padding: var(--space-3xl) var(--space-lg) var(--space-xl);
+  }
+
+  .mobile-menu.is-open {
+    transform: translateX(0);
+  }
+
+  .mobile-menu__link {
+    display: block;
+    padding: var(--space-md) 0;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: var(--color-text);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .mobile-menu__sub {
+    padding-left: var(--space-lg);
+  }
+
+  .mobile-menu__sub-link {
+    display: block;
+    padding: var(--space-sm) 0;
+    font-size: 0.95rem;
+    color: var(--color-text-muted);
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Header",
+  "tag": "header",
+  "class": "section-header",
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Main menu",
+      "default": "main-menu"
+    }
+  ]
+}
+{% endschema %}

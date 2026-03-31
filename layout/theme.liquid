@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}" dir="{{ settings.text_direction | default: 'ltr' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+  <title>
+    {%- if page_title -%}
+      {{ page_title }}
+      {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
+      {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
+      {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+    {%- else -%}
+      {{ shop.name }}
+    {%- endif -%}
+  </title>
+
+  {%- if page_description -%}
+    <meta name="description" content="{{ page_description | escape }}">
+  {%- endif -%}
+
+  <link rel="canonical" href="{{ canonical_url }}">
+
+  {%- if settings.favicon != blank -%}
+    <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
+  {%- endif -%}
+
+  {%- comment -%} Preconnect to critical origins {%- endcomment -%}
+  <link rel="preconnect" href="https://cdn.shopify.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  {%- comment -%} Google Fonts — Outfit + Space Mono {%- endcomment -%}
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" media="print" onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap">
+  </noscript>
+
+  {%- comment -%} model-viewer for 3D product display {%- endcomment -%}
+  {%- if settings.enable_3d_viewer -%}
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/{{ settings.model_viewer_version | default: '3.4.0' }}/model-viewer.min.js"></script>
+  {%- endif -%}
+
+  {%- comment -%} CSS custom properties from theme settings {%- endcomment -%}
+  <style>
+    :root {
+      /* Colors */
+      --color-bg:           {{ settings.color_bg }};
+      --color-bg-secondary: {{ settings.color_bg_secondary }};
+      --color-text:         {{ settings.color_text }};
+      --color-text-muted:   {{ settings.color_text_muted }};
+      --color-gold:         {{ settings.color_gold }};
+      --color-red:          {{ settings.color_red }};
+      --color-border:       {{ settings.color_border }};
+
+      /* Typography */
+      --font-heading: 'Outfit', {{ settings.font_heading.fallback_families }};
+      --font-body:    'Outfit', {{ settings.font_body.fallback_families }};
+      --font-mono:    'Space Mono', {{ settings.font_mono.fallback_families }};
+
+      /* Spacing scale */
+      --space-xs:  0.25rem;
+      --space-sm:  0.5rem;
+      --space-md:  1rem;
+      --space-lg:  1.5rem;
+      --space-xl:  2rem;
+      --space-2xl: 3rem;
+      --space-3xl: 4rem;
+      --space-4xl: 6rem;
+
+      /* Layout */
+      --page-width:    1320px;
+      --header-height: 72px;
+      --radius-sm:     6px;
+      --radius-md:     12px;
+      --radius-lg:     20px;
+      --radius-full:   9999px;
+
+      /* Transitions */
+      --ease-out:   cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --duration-fast: 0.15s;
+      --duration-mid:  0.3s;
+      --duration-slow: 0.6s;
+    }
+  </style>
+
+  {{ 'theme.css' | asset_url | stylesheet_tag }}
+
+  {{ content_for_header }}
+
+  {%- comment -%} Structured data for organization {%- endcomment -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": {{ shop.name | json }},
+      "url": {{ shop.url | json }},
+      {%- if settings.logo -%}
+      "logo": {{ settings.logo | image_url: width: 600 | json }},
+      {%- endif -%}
+      "sameAs": [
+        {{ settings.social_instagram | json }},
+        {{ settings.social_youtube | json }},
+        {{ settings.social_facebook | json }}
+      ]
+    }
+  </script>
+</head>
+
+<body class="template-{{ template.name | handle }}{% if template.suffix %} template-{{ template.name }}-{{ template.suffix | handle }}{% endif %}">
+  <a href="#main-content" class="skip-link">{{ 'accessibility.skip_to_content' | t }}</a>
+
+  {%- comment -%} ========== HEADER ========== {%- endcomment -%}
+  {%- section 'header' -%}
+
+  <main id="main-content" role="main">
+    {{ content_for_layout }}
+  </main>
+
+  {%- comment -%} ========== FOOTER ========== {%- endcomment -%}
+  {%- section 'footer' -%}
+
+  {%- comment -%} ========== CART DRAWER ========== {%- endcomment -%}
+  {%- if settings.enable_cart_drawer -%}
+    {%- section 'cart-drawer' -%}
+  {%- endif -%}
+
+  {%- comment -%} ========== WHATSAPP FLOATING BUTTON ========== {%- endcomment -%}
+  {%- if settings.enable_whatsapp and settings.whatsapp_number != blank -%}
+    {%- render 'whatsapp-button' -%}
+  {%- endif -%}
+
+  {%- comment -%} ========== THEME JS ========== {%- endcomment -%}
+  <script src="{{ 'theme.js' | asset_url }}" defer></script>
+
+  {%- comment -%} ========== SCROLL ANIMATIONS ========== {%- endcomment -%}
+  <script src="{{ 'animations.js' | asset_url }}" defer></script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+{%- comment -%}
+  Trust Strip — JWL Certified, Pan India Delivery, 7-Day Returns, Easy EMI
+  Horizontal scrolling badges with icons.
+{%- endcomment -%}
+
+<section class="trust-strip section-padding" data-section-id="{{ section.id }}">
+  <div class="trust-strip__inner page-width">
+    <div class="trust-strip__grid" data-stagger>
+      {%- for block in section.blocks -%}
+        <div class="trust-strip__item" {{ block.shopify_attributes }} data-stagger-child>
+          {%- if block.settings.icon == 'certified' -%}
+            <div class="trust-strip__icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--color-gold)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+              </svg>
+            </div>
+          {%- elsif block.settings.icon == 'delivery' -%}
+            <div class="trust-strip__icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--color-gold)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="1" y="3" width="15" height="13"/>
+                <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
+                <circle cx="5.5" cy="18.5" r="2.5"/>
+                <circle cx="18.5" cy="18.5" r="2.5"/>
+              </svg>
+            </div>
+          {%- elsif block.settings.icon == 'returns' -%}
+            <div class="trust-strip__icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--color-gold)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="1 4 1 10 7 10"/>
+                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+              </svg>
+            </div>
+          {%- elsif block.settings.icon == 'emi' -%}
+            <div class="trust-strip__icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--color-gold)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+                <line x1="1" y1="10" x2="23" y2="10"/>
+              </svg>
+            </div>
+          {%- else -%}
+            <div class="trust-strip__icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--color-gold)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                <polyline points="22 4 12 14.01 9 11.01"/>
+              </svg>
+            </div>
+          {%- endif -%}
+
+          <div class="trust-strip__text">
+            <strong class="trust-strip__title">{{ block.settings.title }}</strong>
+            <span class="trust-strip__desc">{{ block.settings.description }}</span>
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+<style>
+  .trust-strip {
+    background: var(--color-bg-secondary);
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+    padding-block: var(--space-xl);
+  }
+
+  .trust-strip__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--space-lg);
+  }
+
+  .trust-strip__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-md);
+  }
+
+  .trust-strip__icon {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border: 1px solid color-mix(in srgb, var(--color-gold) 20%, transparent);
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--color-gold) 5%, transparent);
+  }
+
+  .trust-strip__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .trust-strip__title {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--color-text);
+  }
+
+  .trust-strip__desc {
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+  }
+
+  /* Stagger animation support */
+  [data-stagger] [data-stagger-child] {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.5s var(--ease-out), transform 0.5s var(--ease-out);
+  }
+
+  [data-stagger].is-visible [data-stagger-child] {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Trust Strip",
+  "tag": "section",
+  "class": "section-trust-strip",
+  "settings": [],
+  "blocks": [
+    {
+      "type": "trust_item",
+      "name": "Trust Badge",
+      "limit": 6,
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "certified", "label": "Star / Certified" },
+            { "value": "delivery", "label": "Truck / Delivery" },
+            { "value": "returns", "label": "Returns / Refund" },
+            { "value": "emi", "label": "Card / EMI" },
+            { "value": "check", "label": "Checkmark" }
+          ],
+          "default": "check"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Trust Badge"
+        },
+        {
+          "type": "text",
+          "id": "description",
+          "label": "Description",
+          "default": "Short description"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Trust Strip",
+      "blocks": [
+        { "type": "trust_item", "settings": { "icon": "certified", "title": "JWL Certified", "description": "International safety standard" } },
+        { "type": "trust_item", "settings": { "icon": "delivery", "title": "Pan India Delivery", "description": "Free shipping over ₹9,999" } },
+        { "type": "trust_item", "settings": { "icon": "returns", "title": "7-Day Returns", "description": "Hassle-free return policy" } },
+        { "type": "trust_item", "settings": { "icon": "emi", "title": "Easy EMI", "description": "Starting ₹999/month" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

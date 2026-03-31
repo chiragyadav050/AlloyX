@@ -1,0 +1,793 @@
+{%- comment -%}
+  Hero 3D Section
+  Full-viewport hero with rotating 3D alloy wheel (model-viewer),
+  animated headline, CTA buttons, and floating stat badges.
+{%- endcomment -%}
+
+{%- liquid
+  assign heading      = section.settings.heading | default: 'Upgrade Your Ride. Own The Road.'
+  assign subheading   = section.settings.subheading | default: 'Premium imported alloy wheels — engineered for performance, designed for style.'
+  assign cta_text     = section.settings.cta_primary_text | default: 'Shop Best Sellers'
+  assign cta_link     = section.settings.cta_primary_link | default: '/collections/all'
+  assign cta2_text    = section.settings.cta_secondary_text | default: 'Find Your Fitment'
+  assign cta2_link    = section.settings.cta_secondary_link | default: '#fitment-finder'
+  assign model_src    = section.settings.hero_3d_model
+  assign poster_img   = section.settings.poster_image
+  assign enable_model = settings.enable_3d_viewer
+-%}
+
+<section
+  id="hero"
+  class="hero-3d"
+  data-section-id="{{ section.id }}"
+  data-section-type="hero-3d"
+>
+  {%- comment -%} Ambient background effects {%- endcomment -%}
+  <div class="hero-3d__ambient">
+    <div class="hero-3d__glow hero-3d__glow--gold"></div>
+    <div class="hero-3d__glow hero-3d__glow--red"></div>
+    <div class="hero-3d__grain"></div>
+  </div>
+
+  <div class="hero-3d__container page-width">
+    <div class="hero-3d__layout">
+
+      {%- comment -%} ===== TEXT COLUMN ===== {%- endcomment -%}
+      <div class="hero-3d__content" data-animate="stagger">
+        {%- if section.settings.tag_text != blank -%}
+          <span class="hero-3d__tag" data-animate-child>
+            <span class="hero-3d__tag-dot"></span>
+            {{ section.settings.tag_text }}
+          </span>
+        {%- endif -%}
+
+        <h1 class="hero-3d__heading" data-animate-child>
+          {%- assign words = heading | split: ' ' -%}
+          {%- for word in words -%}
+            <span class="hero-3d__word">{{ word }}</span>{{ ' ' }}
+          {%- endfor -%}
+        </h1>
+
+        <p class="hero-3d__subheading" data-animate-child>
+          {{ subheading }}
+        </p>
+
+        <div class="hero-3d__actions" data-animate-child>
+          <a href="{{ cta_link }}" class="btn btn--primary btn--lg">
+            {{ cta_text }}
+            <svg class="btn__arrow" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4 10h12m0 0l-4-4m4 4l-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+          <a href="{{ cta2_link }}" class="btn btn--outline btn--lg">
+            {{ cta2_text }}
+          </a>
+        </div>
+
+        {%- comment -%} Floating stats {%- endcomment -%}
+        <div class="hero-3d__stats" data-animate-child>
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'stat' -%}
+              <div class="hero-3d__stat" {{ block.shopify_attributes }}>
+                <span class="hero-3d__stat-value">{{ block.settings.stat_value }}</span>
+                <span class="hero-3d__stat-label">{{ block.settings.stat_label }}</span>
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      </div>
+
+      {%- comment -%} ===== 3D MODEL COLUMN ===== {%- endcomment -%}
+      <div class="hero-3d__model-wrap" data-animate="fade-scale">
+        {%- if enable_model and model_src != blank -%}
+          <model-viewer
+            class="hero-3d__viewer"
+            src="{{ model_src }}"
+            {%- if poster_img -%}
+              poster="{{ poster_img | image_url: width: 800 }}"
+            {%- endif -%}
+            alt="{{ heading | escape }}"
+            auto-rotate
+            auto-rotate-delay="0"
+            rotation-per-second="12deg"
+            camera-controls
+            touch-action="pan-y"
+            camera-orbit="45deg 65deg 105%"
+            min-camera-orbit="auto auto 80%"
+            max-camera-orbit="auto auto 200%"
+            shadow-intensity="0.4"
+            shadow-softness="0.8"
+            exposure="0.9"
+            environment-image="neutral"
+            loading="eager"
+            reveal="auto"
+            {%- if settings.enable_ar -%}
+              ar
+              ar-modes="webxr scene-viewer quick-look"
+              ar-scale="auto"
+            {%- endif -%}
+            interaction-prompt="none"
+          >
+            <div class="hero-3d__loader" slot="poster">
+              <div class="hero-3d__spinner"></div>
+              <span>Loading 3D Model...</span>
+            </div>
+
+            {%- if settings.enable_ar -%}
+              <button slot="ar-button" class="hero-3d__ar-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                {{ 'product.view_in_ar' | t }}
+              </button>
+            {%- endif -%}
+          </model-viewer>
+        {%- elsif poster_img -%}
+          <div class="hero-3d__fallback-image">
+            {{ poster_img | image_url: width: 1000 | image_tag:
+              loading: 'eager',
+              alt: heading,
+              class: 'hero-3d__poster'
+            }}
+          </div>
+        {%- else -%}
+          <div class="hero-3d__placeholder">
+            <svg viewBox="0 0 200 200" fill="none" class="hero-3d__placeholder-svg" aria-hidden="true">
+              <circle cx="100" cy="100" r="90" stroke="var(--color-border)" stroke-width="1" stroke-dasharray="4 4"/>
+              <circle cx="100" cy="100" r="60" stroke="var(--color-border)" stroke-width="1" stroke-dasharray="4 4"/>
+              <circle cx="100" cy="100" r="30" stroke="var(--color-gold)" stroke-width="1.5" opacity="0.5"/>
+              <text x="100" y="105" text-anchor="middle" fill="var(--color-text-muted)" font-size="10" font-family="var(--font-mono)">3D Model</text>
+            </svg>
+          </div>
+        {%- endif -%}
+
+        {%- comment -%} Decorative ring behind model {%- endcomment -%}
+        <div class="hero-3d__ring" aria-hidden="true"></div>
+      </div>
+
+    </div>
+  </div>
+
+  {%- comment -%} Scroll indicator {%- endcomment -%}
+  <div class="hero-3d__scroll-cue" data-animate="fade" aria-hidden="true">
+    <span>Scroll</span>
+    <div class="hero-3d__scroll-line"></div>
+  </div>
+</section>
+
+<style>
+  /* ========================================
+     HERO 3D — Scoped Styles
+     ======================================== */
+
+  .hero-3d {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    background: var(--color-bg);
+    padding-block: calc(var(--header-height) + var(--space-2xl)) var(--space-3xl);
+  }
+
+  /* ----- Ambient background ----- */
+
+  .hero-3d__ambient {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .hero-3d__glow {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.25;
+  }
+
+  .hero-3d__glow--gold {
+    width: 500px;
+    height: 500px;
+    background: var(--color-gold);
+    top: -10%;
+    right: 10%;
+    opacity: 0.12;
+  }
+
+  .hero-3d__glow--red {
+    width: 350px;
+    height: 350px;
+    background: var(--color-red);
+    bottom: 0;
+    left: 20%;
+    opacity: 0.08;
+  }
+
+  .hero-3d__grain {
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    opacity: 0.5;
+  }
+
+  /* ----- Layout ----- */
+
+  .hero-3d__container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+  }
+
+  .hero-3d__layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-3xl);
+    align-items: center;
+  }
+
+  @media (min-width: 960px) {
+    .hero-3d__layout {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-4xl);
+    }
+  }
+
+  /* ----- Content column ----- */
+
+  .hero-3d__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+  }
+
+  .hero-3d__tag {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-gold);
+    padding: var(--space-xs) var(--space-md);
+    border: 1px solid color-mix(in srgb, var(--color-gold) 30%, transparent);
+    border-radius: var(--radius-full);
+    width: fit-content;
+  }
+
+  .hero-3d__tag-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-gold);
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .hero-3d__heading {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: clamp(2.4rem, 6vw, 4.5rem);
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    color: var(--color-text);
+    text-wrap: balance;
+  }
+
+  .hero-3d__word {
+    display: inline-block;
+  }
+
+  .hero-3d__subheading {
+    font-family: var(--font-body);
+    font-size: clamp(1rem, 1.5vw, 1.2rem);
+    line-height: 1.6;
+    color: var(--color-text-muted);
+    max-width: 520px;
+  }
+
+  /* ----- CTA Buttons ----- */
+
+  .hero-3d__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-md);
+    padding-top: var(--space-sm);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 0.95rem;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: all var(--duration-mid) var(--ease-out);
+    white-space: nowrap;
+    border: 1.5px solid transparent;
+  }
+
+  .btn--lg {
+    padding: 0.9rem 1.8rem;
+  }
+
+  .btn--primary {
+    background: var(--color-gold);
+    color: var(--color-bg);
+    border-color: var(--color-gold);
+  }
+
+  .btn--primary:hover {
+    background: color-mix(in srgb, var(--color-gold) 85%, white);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px color-mix(in srgb, var(--color-gold) 30%, transparent);
+  }
+
+  .btn--primary .btn__arrow {
+    transition: transform var(--duration-mid) var(--ease-out);
+  }
+
+  .btn--primary:hover .btn__arrow {
+    transform: translateX(4px);
+  }
+
+  .btn--outline {
+    background: transparent;
+    color: var(--color-text);
+    border-color: var(--color-border);
+  }
+
+  .btn--outline:hover {
+    border-color: var(--color-text-muted);
+    background: color-mix(in srgb, var(--color-text) 5%, transparent);
+    transform: translateY(-2px);
+  }
+
+  /* ----- Stats ----- */
+
+  .hero-3d__stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xl);
+    padding-top: var(--space-xl);
+    border-top: 1px solid var(--color-border);
+    margin-top: var(--space-md);
+  }
+
+  .hero-3d__stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .hero-3d__stat-value {
+    font-family: var(--font-mono);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--color-text);
+  }
+
+  .hero-3d__stat-label {
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+  }
+
+  /* ----- 3D Model column ----- */
+
+  .hero-3d__model-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+    max-width: 620px;
+    margin-inline: auto;
+  }
+
+  .hero-3d__viewer {
+    width: 100%;
+    height: 100%;
+    --poster-color: transparent;
+    --progress-bar-color: var(--color-gold);
+    --progress-bar-height: 2px;
+  }
+
+  .hero-3d__viewer::part(default-progress-bar) {
+    background: var(--color-gold);
+  }
+
+  /* Loader state */
+  .hero-3d__loader {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-md);
+    width: 100%;
+    height: 100%;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+  }
+
+  .hero-3d__spinner {
+    width: 40px;
+    height: 40px;
+    border: 2px solid var(--color-border);
+    border-top-color: var(--color-gold);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* AR button */
+  .hero-3d__ar-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    position: absolute;
+    bottom: var(--space-lg);
+    left: 50%;
+    transform: translateX(-50%);
+    padding: var(--space-sm) var(--space-lg);
+    background: color-mix(in srgb, var(--color-bg) 80%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    color: var(--color-text);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: all var(--duration-mid) var(--ease-out);
+    white-space: nowrap;
+  }
+
+  .hero-3d__ar-btn:hover {
+    border-color: var(--color-gold);
+    color: var(--color-gold);
+  }
+
+  /* Decorative ring */
+  .hero-3d__ring {
+    position: absolute;
+    inset: -5%;
+    border-radius: 50%;
+    border: 1px solid color-mix(in srgb, var(--color-gold) 10%, transparent);
+    pointer-events: none;
+    animation: ring-rotate 30s linear infinite;
+  }
+
+  .hero-3d__ring::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    background: var(--color-gold);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0.6;
+  }
+
+  @keyframes ring-rotate {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Fallback image */
+  .hero-3d__fallback-image {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hero-3d__poster {
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+  }
+
+  /* Placeholder SVG */
+  .hero-3d__placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.3;
+  }
+
+  .hero-3d__placeholder-svg {
+    width: 60%;
+    height: auto;
+  }
+
+  /* ----- Scroll cue ----- */
+
+  .hero-3d__scroll-cue {
+    position: absolute;
+    bottom: var(--space-xl);
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-sm);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    z-index: 1;
+  }
+
+  .hero-3d__scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--color-text-muted), transparent);
+    animation: scroll-pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes scroll-pulse {
+    0%, 100% { opacity: 1; transform: scaleY(1); }
+    50% { opacity: 0.3; transform: scaleY(0.6); }
+  }
+
+  /* ----- Entrance animations ----- */
+
+  [data-animate="stagger"] > [data-animate-child] {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  .hero-3d.is-visible [data-animate="stagger"] > [data-animate-child] {
+    animation: hero-fade-up 0.8s var(--ease-out) forwards;
+  }
+
+  .hero-3d.is-visible [data-animate="stagger"] > [data-animate-child]:nth-child(1) { animation-delay: 0.1s; }
+  .hero-3d.is-visible [data-animate="stagger"] > [data-animate-child]:nth-child(2) { animation-delay: 0.25s; }
+  .hero-3d.is-visible [data-animate="stagger"] > [data-animate-child]:nth-child(3) { animation-delay: 0.4s; }
+  .hero-3d.is-visible [data-animate="stagger"] > [data-animate-child]:nth-child(4) { animation-delay: 0.55s; }
+  .hero-3d.is-visible [data-animate="stagger"] > [data-animate-child]:nth-child(5) { animation-delay: 0.7s; }
+
+  @keyframes hero-fade-up {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  [data-animate="fade-scale"] {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+
+  .hero-3d.is-visible [data-animate="fade-scale"] {
+    animation: hero-scale-in 1s var(--ease-out) 0.3s forwards;
+  }
+
+  @keyframes hero-scale-in {
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  [data-animate="fade"] {
+    opacity: 0;
+  }
+
+  .hero-3d.is-visible [data-animate="fade"] {
+    animation: hero-fade 0.8s var(--ease-out) 1s forwards;
+  }
+
+  @keyframes hero-fade {
+    to { opacity: 1; }
+  }
+
+  /* ----- Responsive ----- */
+
+  @media (max-width: 959px) {
+    .hero-3d {
+      text-align: center;
+      padding-block: calc(var(--header-height) + var(--space-xl)) var(--space-4xl);
+    }
+
+    .hero-3d__content {
+      align-items: center;
+    }
+
+    .hero-3d__subheading {
+      max-width: 480px;
+      margin-inline: auto;
+    }
+
+    .hero-3d__actions {
+      justify-content: center;
+    }
+
+    .hero-3d__stats {
+      justify-content: center;
+    }
+
+    .hero-3d__model-wrap {
+      max-width: 420px;
+      order: -1;
+    }
+
+    .hero-3d__scroll-cue {
+      display: none;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .hero-3d__actions {
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .hero-3d__actions .btn {
+      width: 100%;
+    }
+
+    .hero-3d__stats {
+      gap: var(--space-lg);
+    }
+  }
+</style>
+
+<script>
+  /* Trigger entrance animations when hero is in viewport */
+  (function () {
+    const hero = document.getElementById('hero');
+    if (!hero) return;
+
+    /* Use IntersectionObserver for efficient viewport detection */
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              hero.classList.add('is-visible');
+              observer.unobserve(hero);
+            }
+          });
+        },
+        { threshold: 0.1 }
+      );
+      observer.observe(hero);
+    } else {
+      /* Fallback: show immediately */
+      hero.classList.add('is-visible');
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Hero 3D",
+  "tag": "section",
+  "class": "section-hero-3d",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "tag_text",
+      "label": "Tag / label above heading",
+      "default": "New Season Collection"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Upgrade Your Ride. Own The Road."
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Premium imported alloy wheels — engineered for performance, designed for style."
+    },
+    {
+      "type": "header",
+      "content": "Primary CTA"
+    },
+    {
+      "type": "text",
+      "id": "cta_primary_text",
+      "label": "Button text",
+      "default": "Shop Best Sellers"
+    },
+    {
+      "type": "url",
+      "id": "cta_primary_link",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Secondary CTA"
+    },
+    {
+      "type": "text",
+      "id": "cta_secondary_text",
+      "label": "Button text",
+      "default": "Find Your Fitment"
+    },
+    {
+      "type": "url",
+      "id": "cta_secondary_link",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "3D Model"
+    },
+    {
+      "type": "url",
+      "id": "hero_3d_model",
+      "label": "3D model URL (.glb file)",
+      "info": "Upload a .glb file to Shopify Files and paste the URL here. On product pages, the model is pulled from product media automatically."
+    },
+    {
+      "type": "image_picker",
+      "id": "poster_image",
+      "label": "Poster / fallback image",
+      "info": "Shown while the 3D model loads, or if 3D is disabled."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "stat",
+      "name": "Stat",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "text",
+          "id": "stat_value",
+          "label": "Value",
+          "default": "50+"
+        },
+        {
+          "type": "text",
+          "id": "stat_label",
+          "label": "Label",
+          "default": "Designs"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero 3D",
+      "blocks": [
+        { "type": "stat", "settings": { "stat_value": "50+", "stat_label": "Designs" } },
+        { "type": "stat", "settings": { "stat_value": "10K+", "stat_label": "Happy Drivers" } },
+        { "type": "stat", "settings": { "stat_value": "100%", "stat_label": "JWL Certified" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

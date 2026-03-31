@@ -1,0 +1,164 @@
+{%- comment -%}
+  Main Cart Page — fallback when cart drawer is disabled.
+{%- endcomment -%}
+
+<section class="main-cart section-padding" data-section-id="{{ section.id }}">
+  <div class="page-width" style="max-width: 900px;">
+    <h1 style="margin-bottom: var(--space-2xl);">{{ 'cart.title' | t }}</h1>
+
+    {%- if cart.item_count > 0 -%}
+      <form action="/cart" method="post">
+        <div class="main-cart__items">
+          {%- for item in cart.items -%}
+            <div class="main-cart__item" data-line-key="{{ item.key }}">
+              <a href="{{ item.url }}" class="main-cart__item-img">
+                {%- if item.image -%}
+                  {{ item.image | image_url: width: 160 | image_tag: loading: 'lazy', alt: item.title }}
+                {%- endif -%}
+              </a>
+              <div class="main-cart__item-info">
+                <a href="{{ item.url }}" class="main-cart__item-title">{{ item.product.title }}</a>
+                {%- unless item.variant.title == 'Default Title' -%}
+                  <span class="text-muted" style="font-size:0.82rem;">{{ item.variant.title }}</span>
+                {%- endunless -%}
+                <div class="qty" style="margin-top:var(--space-sm);">
+                  <button type="button" class="qty__btn" data-qty-change="-1">−</button>
+                  <input
+                    class="qty__input"
+                    type="number"
+                    name="updates[{{ item.key }}]"
+                    value="{{ item.quantity }}"
+                    min="0"
+                    aria-label="Quantity"
+                  >
+                  <button type="button" class="qty__btn" data-qty-change="1">+</button>
+                </div>
+              </div>
+              <div class="main-cart__item-price">
+                <span class="price font-mono">{{ item.final_line_price | money }}</span>
+                <button class="main-cart__remove text-muted" data-cart-remove aria-label="Remove">Remove</button>
+              </div>
+            </div>
+          {%- endfor -%}
+        </div>
+
+        {%- comment -%} COD badge {%- endcomment -%}
+        {%- if settings.show_cod_badge -%}
+          <div style="margin-top:var(--space-lg);">
+            <span class="badge badge--cod">{{ 'cart.cod_available' | t }}</span>
+          </div>
+        {%- endif -%}
+
+        <div class="main-cart__footer">
+          <div class="main-cart__subtotal">
+            <span style="font-size:1.1rem;">{{ 'cart.subtotal' | t }}</span>
+            <span class="font-mono" style="font-size:1.3rem;">{{ cart.total_price | money }}</span>
+          </div>
+          <p class="text-muted" style="font-size:0.82rem; margin-bottom:var(--space-md);">
+            {{ 'cart.shipping_note' | t }}
+          </p>
+          <div style="display:flex; gap:var(--space-md); flex-wrap:wrap;">
+            <button type="submit" name="update" class="btn btn--outline">Update Cart</button>
+            <button type="submit" name="checkout" class="btn btn--primary btn--lg" style="flex:1;">
+              {{ 'cart.checkout' | t }}
+            </button>
+          </div>
+        </div>
+      </form>
+    {%- else -%}
+      <div class="main-cart__empty" style="text-align:center; padding:var(--space-4xl) 0;">
+        <p class="text-muted" style="font-size:1.1rem; margin-bottom:var(--space-lg);">{{ 'cart.empty' | t }}</p>
+        <a href="/collections/all" class="btn btn--primary">{{ 'cart.continue_shopping' | t }}</a>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+<style>
+  .main-cart__items {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .main-cart__item {
+    display: grid;
+    grid-template-columns: 100px 1fr auto;
+    gap: var(--space-lg);
+    padding: var(--space-lg) 0;
+    border-bottom: 1px solid var(--color-border);
+    align-items: start;
+  }
+
+  @media (max-width: 599px) {
+    .main-cart__item {
+      grid-template-columns: 80px 1fr;
+    }
+    .main-cart__item-price {
+      grid-column: 2;
+    }
+  }
+
+  .main-cart__item-img {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: var(--color-bg-secondary);
+    display: block;
+  }
+
+  .main-cart__item-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .main-cart__item-title {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 0.95rem;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .main-cart__item-price {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-sm);
+  }
+
+  .main-cart__remove {
+    font-size: 0.78rem;
+    text-decoration: underline;
+    cursor: pointer;
+    transition: color var(--duration-fast);
+  }
+
+  .main-cart__remove:hover {
+    color: var(--color-red);
+  }
+
+  .main-cart__footer {
+    margin-top: var(--space-2xl);
+    padding-top: var(--space-xl);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .main-cart__subtotal {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    margin-bottom: var(--space-sm);
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Cart Page",
+  "tag": "section",
+  "class": "section-main-cart",
+  "settings": []
+}
+{% endschema %}

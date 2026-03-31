@@ -1,0 +1,106 @@
+{
+  "general": {
+    "brand_name": "AlloyKraft India",
+    "currency_symbol": "₹",
+    "add_to_cart": "Add to Cart",
+    "buy_now": "Buy Now",
+    "sold_out": "Sold Out",
+    "sale": "Sale",
+    "view_all": "View All",
+    "loading": "Loading...",
+    "search": "Search",
+    "close": "Close",
+    "menu": "Menu",
+    "cart": "Cart",
+    "share": "Share"
+  },
+  "hero": {
+    "headline": "Upgrade Your Ride. Own The Road.",
+    "subheadline": "Premium imported alloy wheels — engineered for performance, designed for style.",
+    "cta_primary": "Shop Best Sellers",
+    "cta_secondary": "Find Your Fitment",
+    "stat_designs": "50+ Designs",
+    "stat_drivers": "10K+ Happy Drivers",
+    "stat_certified": "JWL Certified"
+  },
+  "trust": {
+    "jwl": "JWL Certified",
+    "jwl_desc": "International safety standard",
+    "delivery": "Pan India Delivery",
+    "delivery_desc": "Free shipping over ₹9,999",
+    "returns": "7-Day Returns",
+    "returns_desc": "Hassle-free return policy",
+    "emi": "Easy EMI",
+    "emi_desc": "Starting ₹999/month"
+  },
+  "product": {
+    "price": "Price",
+    "compare_at": "MRP",
+    "size": "Size",
+    "finish": "Finish",
+    "pcd": "PCD / Bolt Pattern",
+    "fits_these_cars": "Fits These Cars",
+    "emi_from": "EMI from",
+    "per_month": "/month",
+    "view_in_ar": "View in Your Space",
+    "view_in_3d": "View in 3D",
+    "add_to_cart": "Add to Cart — ₹{{ price }}",
+    "check_fitment": "Check Fitment",
+    "quantity": "Quantity",
+    "description": "Description",
+    "specifications": "Specifications",
+    "reviews": "Reviews",
+    "related_products": "You May Also Like",
+    "quick_view": "Quick View"
+  },
+  "fitment": {
+    "heading": "Find Your Perfect Fit",
+    "subheading": "Select your car details to see compatible alloy wheels",
+    "make": "Select Make",
+    "model": "Select Model",
+    "year": "Select Year",
+    "search_btn": "Find Wheels",
+    "no_results": "No matching wheels found. Contact us on WhatsApp for help!"
+  },
+  "collection": {
+    "filter": "Filter",
+    "sort": "Sort by",
+    "grid_view": "Grid view",
+    "list_view": "List view",
+    "products_count": "{{ count }} products",
+    "no_products": "No products found",
+    "clear_filters": "Clear all filters"
+  },
+  "cart": {
+    "title": "Your Cart",
+    "empty": "Your cart is empty",
+    "subtotal": "Subtotal",
+    "shipping_note": "Shipping & taxes calculated at checkout",
+    "checkout": "Proceed to Checkout",
+    "continue_shopping": "Continue Shopping",
+    "remove": "Remove",
+    "cod_available": "Cash on Delivery Available",
+    "free_shipping_remaining": "Add ₹{{ amount }} more for free shipping!",
+    "free_shipping_unlocked": "You've unlocked free shipping!"
+  },
+  "footer": {
+    "quick_links": "Quick Links",
+    "customer_service": "Customer Service",
+    "contact_us": "Contact Us",
+    "about": "About AlloyKraft",
+    "newsletter_heading": "Stay in the Loop",
+    "newsletter_placeholder": "Enter your email",
+    "newsletter_btn": "Subscribe",
+    "copyright": "© {{ year }} AlloyKraft India. All rights reserved."
+  },
+  "accessibility": {
+    "skip_to_content": "Skip to content",
+    "close_menu": "Close menu",
+    "open_menu": "Open menu",
+    "open_cart": "Open cart",
+    "close_cart": "Close cart",
+    "loading": "Loading",
+    "play_model": "Play 3D model",
+    "pause_model": "Pause 3D model"
+  }
+}

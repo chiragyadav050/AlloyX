@@ -1,0 +1,277 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "AlloyKraft",
+    "theme_version": "1.0.0",
+    "theme_author": "AlloyKraft India",
+    "theme_documentation_url": "",
+    "theme_support_url": ""
+  },
+  {
+    "name": "Brand",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Brand Identity"
+      },
+      {
+        "type": "text",
+        "id": "brand_name",
+        "label": "Brand Name",
+        "default": "AlloyKraft India"
+      },
+      {
+        "type": "image_picker",
+        "id": "logo",
+        "label": "Logo"
+      },
+      {
+        "type": "range",
+        "id": "logo_width",
+        "label": "Logo width (px)",
+        "min": 60,
+        "max": 300,
+        "step": 10,
+        "default": 140,
+        "unit": "px"
+      }
+    ]
+  },
+  {
+    "name": "Colors",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Color Palette"
+      },
+      {
+        "type": "color",
+        "id": "color_bg",
+        "label": "Background",
+        "default": "#0a0a0c"
+      },
+      {
+        "type": "color",
+        "id": "color_bg_secondary",
+        "label": "Secondary Background",
+        "default": "#111114"
+      },
+      {
+        "type": "color",
+        "id": "color_text",
+        "label": "Text",
+        "default": "#f0ede6"
+      },
+      {
+        "type": "color",
+        "id": "color_text_muted",
+        "label": "Muted Text",
+        "default": "#8a8a8e"
+      },
+      {
+        "type": "color",
+        "id": "color_gold",
+        "label": "Gold Accent",
+        "default": "#e8c547"
+      },
+      {
+        "type": "color",
+        "id": "color_red",
+        "label": "Red Accent",
+        "default": "#ff4d2d"
+      },
+      {
+        "type": "color",
+        "id": "color_border",
+        "label": "Border",
+        "default": "#222228"
+      }
+    ]
+  },
+  {
+    "name": "Typography",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Fonts"
+      },
+      {
+        "type": "font_picker",
+        "id": "font_heading",
+        "label": "Heading Font",
+        "default": "outfit_n7"
+      },
+      {
+        "type": "font_picker",
+        "id": "font_body",
+        "label": "Body Font",
+        "default": "outfit_n4"
+      },
+      {
+        "type": "font_picker",
+        "id": "font_mono",
+        "label": "Mono / Prices Font",
+        "default": "space_mono_n4"
+      }
+    ]
+  },
+  {
+    "name": "3D & Media",
+    "settings": [
+      {
+        "type": "header",
+        "content": "3D Model Viewer"
+      },
+      {
+        "type": "checkbox",
+        "id": "enable_3d_viewer",
+        "label": "Enable 3D model viewer",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "enable_ar",
+        "label": "Enable AR (Augmented Reality) on supported devices",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "model_viewer_version",
+        "label": "model-viewer version",
+        "default": "3.4.0"
+      }
+    ]
+  },
+  {
+    "name": "WhatsApp",
+    "settings": [
+      {
+        "type": "header",
+        "content": "WhatsApp Chat Button"
+      },
+      {
+        "type": "checkbox",
+        "id": "enable_whatsapp",
+        "label": "Enable WhatsApp floating button",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "whatsapp_number",
+        "label": "WhatsApp number (with country code)",
+        "default": "919876543210",
+        "info": "No + sign, no spaces. Example: 919876543210"
+      },
+      {
+        "type": "text",
+        "id": "whatsapp_message",
+        "label": "Pre-filled message",
+        "default": "Hi! I'm interested in your alloy wheels."
+      }
+    ]
+  },
+  {
+    "name": "Shipping & Payments",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Shipping"
+      },
+      {
+        "type": "text",
+        "id": "free_shipping_threshold",
+        "label": "Free shipping threshold (₹)",
+        "default": "9999",
+        "info": "Orders above this amount get free shipping. Leave blank to disable."
+      },
+      {
+        "type": "checkbox",
+        "id": "show_cod_badge",
+        "label": "Show COD (Cash on Delivery) badge",
+        "default": true
+      },
+      {
+        "type": "header",
+        "content": "EMI"
+      },
+      {
+        "type": "checkbox",
+        "id": "enable_emi",
+        "label": "Enable EMI calculator",
+        "default": true
+      },
+      {
+        "type": "url",
+        "id": "emi_partner_link",
+        "label": "EMI partner link"
+      },
+      {
+        "type": "range",
+        "id": "emi_months",
+        "label": "Default EMI tenure (months)",
+        "min": 3,
+        "max": 24,
+        "step": 3,
+        "default": 6
+      }
+    ]
+  },
+  {
+    "name": "Social Media",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Social Links"
+      },
+      {
+        "type": "url",
+        "id": "social_instagram",
+        "label": "Instagram"
+      },
+      {
+        "type": "url",
+        "id": "social_youtube",
+        "label": "YouTube"
+      },
+      {
+        "type": "url",
+        "id": "social_facebook",
+        "label": "Facebook"
+      },
+      {
+        "type": "text",
+        "id": "social_x_handle",
+        "label": "X (Twitter) handle",
+        "info": "Without the @ symbol"
+      }
+    ]
+  },
+  {
+    "name": "Cart",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Cart Drawer"
+      },
+      {
+        "type": "checkbox",
+        "id": "enable_cart_drawer",
+        "label": "Use slide-out cart drawer",
+        "default": true,
+        "info": "If disabled, clicking cart goes to /cart page."
+      },
+      {
+        "type": "checkbox",
+        "id": "enable_cart_upsell",
+        "label": "Show upsell products in cart",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "cart_upsell_text",
+        "label": "Upsell prompt text",
+        "default": "Add matching center caps?"
+      }
+    ]
+  }
+]

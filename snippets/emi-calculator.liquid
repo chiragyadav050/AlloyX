@@ -1,0 +1,131 @@
+{%- comment -%}
+  EMI Calculator snippet
+  Usage: {% render 'emi-calculator', price: variant.price %}
+  price is in paise (Shopify money format)
+{%- endcomment -%}
+
+{%- if settings.enable_emi and price > 0 -%}
+  {%- liquid
+    assign default_months = settings.emi_months | default: 6
+    assign price_rupees = price | divided_by: 100.0
+  -%}
+
+  <div class="emi-calc" data-emi-calculator data-price="{{ price }}">
+    <div class="emi-calc__header">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--color-gold)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+        <line x1="1" y1="10" x2="23" y2="10"/>
+      </svg>
+      <span class="emi-calc__title">No-Cost EMI Available</span>
+    </div>
+
+    <div class="emi-calc__options">
+      <button class="emi-calc__opt{% if default_months == 3 %} is-active{% endif %}" data-emi-months="3">
+        <span class="emi-calc__opt-amount" data-emi-amount>₹{{ price_rupees | divided_by: 3 | ceil }}</span>
+        <span class="emi-calc__opt-label">× 3 mo</span>
+      </button>
+      <button class="emi-calc__opt{% if default_months == 6 %} is-active{% endif %}" data-emi-months="6">
+        <span class="emi-calc__opt-amount" data-emi-amount>₹{{ price_rupees | divided_by: 6 | ceil }}</span>
+        <span class="emi-calc__opt-label">× 6 mo</span>
+      </button>
+      <button class="emi-calc__opt{% if default_months == 12 %} is-active{% endif %}" data-emi-months="12">
+        <span class="emi-calc__opt-amount" data-emi-amount>₹{{ price_rupees | divided_by: 12 | ceil }}</span>
+        <span class="emi-calc__opt-label">× 12 mo</span>
+      </button>
+    </div>
+
+    {%- if settings.emi_partner_link != blank -%}
+      <a href="{{ settings.emi_partner_link }}" target="_blank" rel="noopener" class="emi-calc__link">
+        Check EMI eligibility →
+      </a>
+    {%- endif -%}
+  </div>
+
+  <style>
+    .emi-calc {
+      padding: var(--space-md);
+      background: color-mix(in srgb, var(--color-gold) 5%, transparent);
+      border: 1px solid color-mix(in srgb, var(--color-gold) 15%, transparent);
+      border-radius: var(--radius-md);
+    }
+
+    .emi-calc__header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .emi-calc__title {
+      font-family: var(--font-heading);
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: var(--color-gold);
+    }
+
+    .emi-calc__options {
+      display: flex;
+      gap: var(--space-sm);
+    }
+
+    .emi-calc__opt {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: var(--space-sm) var(--space-xs);
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all var(--duration-fast);
+    }
+
+    .emi-calc__opt.is-active,
+    .emi-calc__opt:hover {
+      border-color: var(--color-gold);
+      background: color-mix(in srgb, var(--color-gold) 8%, transparent);
+    }
+
+    .emi-calc__opt-amount {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--color-text);
+    }
+
+    .emi-calc__opt-label {
+      font-size: 0.7rem;
+      color: var(--color-text-muted);
+    }
+
+    .emi-calc__link {
+      display: inline-block;
+      margin-top: var(--space-md);
+      font-size: 0.8rem;
+      color: var(--color-gold);
+      transition: opacity var(--duration-fast);
+    }
+
+    .emi-calc__link:hover {
+      opacity: 0.8;
+    }
+  </style>
+
+  <script>
+    /* EMI tab switcher — highlight active tenure */
+    (function () {
+      var calc = document.currentScript.previousElementSibling.previousElementSibling;
+      if (!calc || !calc.dataset.emiCalculator === undefined) return;
+
+      var buttons = calc.querySelectorAll('[data-emi-months]');
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          buttons.forEach(function (b) { b.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+        });
+      });
+    })();
+  </script>
+{%- endif -%}

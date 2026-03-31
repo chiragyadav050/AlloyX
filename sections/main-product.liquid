@@ -1,0 +1,448 @@
+{%- comment -%}
+  Main Product Page — 3D viewer, variants, fitment, EMI, specs.
+{%- endcomment -%}
+
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign compare_price = current_variant.compare_at_price
+  assign price = current_variant.price
+  assign on_sale = false
+  if compare_price > price
+    assign on_sale = true
+  endif
+-%}
+
+<section class="product-page section-padding" data-section-id="{{ section.id }}">
+  <div class="page-width">
+    <div class="product-page__layout">
+
+      {%- comment -%} ===== MEDIA COLUMN ===== {%- endcomment -%}
+      <div class="product-page__media">
+        {%- comment -%} 3D Viewer (if product has a 3D model) {%- endcomment -%}
+        {%- render '3d-viewer', product: product, size: 'large' -%}
+
+        {%- comment -%} Gallery thumbnails for images {%- endcomment -%}
+        {%- if product.images.size > 1 -%}
+          <div class="product-page__thumbs">
+            {%- for image in product.images limit: 6 -%}
+              <button class="product-page__thumb{% if forloop.first %} is-active{% endif %}" data-thumb-index="{{ forloop.index0 }}">
+                {{ image | image_url: width: 120 | image_tag: loading: 'lazy', alt: product.title, class: 'product-page__thumb-img' }}
+              </button>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+
+      {%- comment -%} ===== INFO COLUMN ===== {%- endcomment -%}
+      <div class="product-page__info">
+
+        {%- if product.vendor != blank -%}
+          <span class="product-page__vendor font-mono text-gold">{{ product.vendor }}</span>
+        {%- endif -%}
+
+        <h1 class="product-page__title">{{ product.title }}</h1>
+
+        {%- comment -%} Price {%- endcomment -%}
+        <div class="product-page__price price">
+          <span class="price__current" style="font-size:1.5rem;">{{ price | money }}</span>
+          {%- if on_sale -%}
+            <span class="price__compare">{{ compare_price | money }}</span>
+            <span class="badge badge--sale" style="margin-left:var(--space-sm);">
+              Save {{ compare_price | minus: price | money }}
+            </span>
+          {%- endif -%}
+        </div>
+
+        {%- comment -%} EMI calculator {%- endcomment -%}
+        {%- render 'emi-calculator', price: price -%}
+
+        {%- comment -%} Variant selector form {%- endcomment -%}
+        {%- form 'product', product, id: 'product-form', data-product-form: '' -%}
+          <input type="hidden" name="id" value="{{ current_variant.id }}">
+
+          {%- for option in product.options_with_values -%}
+            <div class="product-page__option">
+              <label class="product-page__option-label">
+                {{ option.name }}:
+                <span class="text-muted font-mono" id="selected-{{ option.name | handleize }}">{{ option.selected_value }}</span>
+              </label>
+              <div class="product-page__option-values">
+                {%- for value in option.values -%}
+                  <button
+                    type="button"
+                    class="product-page__swatch{% if option.selected_value == value %} is-active{% endif %}"
+                    data-option-name="{{ option.name }}"
+                    data-option-value="{{ value }}"
+                  >
+                    {{ value }}
+                  </button>
+                {%- endfor -%}
+              </div>
+            </div>
+          {%- endfor -%}
+
+          {%- comment -%} Quantity + ATC {%- endcomment -%}
+          <div class="product-page__actions">
+            <div class="qty">
+              <button type="button" class="qty__btn" data-qty-change="-1" aria-label="Decrease">−</button>
+              <input class="qty__input" type="number" name="quantity" value="1" min="1" aria-label="Quantity">
+              <button type="button" class="qty__btn" data-qty-change="1" aria-label="Increase">+</button>
+            </div>
+            <button
+              type="submit"
+              class="btn btn--primary btn--lg product-page__atc"
+              {% unless current_variant.available %}disabled{% endunless %}
+            >
+              {%- if current_variant.available -%}
+                {{ 'general.add_to_cart' | t }}
+              {%- else -%}
+                {{ 'general.sold_out' | t }}
+              {%- endif -%}
+            </button>
+          </div>
+        {%- endform -%}
+
+        {%- comment -%} Trust badges (COD, shipping) {%- endcomment -%}
+        <div class="product-page__trust">
+          {%- if settings.show_cod_badge -%}
+            <span class="badge badge--cod">COD Available</span>
+          {%- endif -%}
+          {%- if settings.free_shipping_threshold != blank -%}
+            <span class="text-muted" style="font-size:0.78rem;">Free shipping over ₹{{ settings.free_shipping_threshold }}</span>
+          {%- endif -%}
+        </div>
+
+        {%- comment -%} Description / Tabs {%- endcomment -%}
+        {%- if product.description != blank -%}
+          <div class="product-page__desc">
+            <h3 class="product-page__desc-title">{{ 'product.description' | t }}</h3>
+            <div class="product-page__desc-body rte">
+              {{ product.description }}
+            </div>
+          </div>
+        {%- endif -%}
+
+        {%- comment -%} Fits These Cars (from metafield) {%- endcomment -%}
+        {%- if product.metafields.custom.fits_cars != blank -%}
+          <div class="product-page__fits">
+            <h3 class="product-page__desc-title">{{ 'product.fits_these_cars' | t }}</h3>
+            <div class="product-page__fits-list rte">
+              {{ product.metafields.custom.fits_cars | metafield_tag }}
+            </div>
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+
+    {%- comment -%} Related Products {%- endcomment -%}
+    {%- if product.collections.first -%}
+      <div class="product-page__related section-padding">
+        <h2 class="product-page__related-heading" style="margin-bottom:var(--space-xl);">
+          {{ 'product.related_products' | t }}
+        </h2>
+        <div class="product-page__related-grid">
+          {%- for rec in product.collections.first.products limit: 4 -%}
+            {%- unless rec.id == product.id -%}
+              <div class="reveal">
+                {%- render 'product-card', product: rec -%}
+              </div>
+            {%- endunless -%}
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{%- comment -%} Structured data for product {%- endcomment -%}
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "name": {{ product.title | json }},
+    "url": {{ shop.url | append: product.url | json }},
+    {%- if product.featured_image -%}
+    "image": {{ product.featured_image | image_url: width: 1200 | json }},
+    {%- endif -%}
+    "description": {{ product.description | strip_html | truncate: 500 | json }},
+    "brand": {
+      "@type": "Brand",
+      "name": {{ product.vendor | default: shop.name | json }}
+    },
+    "offers": {
+      "@type": "Offer",
+      "url": {{ shop.url | append: product.url | json }},
+      "priceCurrency": {{ cart.currency.iso_code | json }},
+      "price": {{ current_variant.price | money_without_currency | json }},
+      "availability": "{% if current_variant.available %}https://schema.org/InStock{% else %}https://schema.org/OutOfStock{% endif %}"
+    }
+  }
+</script>
+
+<style>
+  .product-page__layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-2xl);
+  }
+
+  @media (min-width: 960px) {
+    .product-page__layout {
+      grid-template-columns: 1.1fr 1fr;
+      gap: var(--space-3xl);
+    }
+  }
+
+  .product-page__media {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+  }
+
+  .product-page__thumbs {
+    display: flex;
+    gap: var(--space-sm);
+    overflow-x: auto;
+  }
+
+  .product-page__thumb {
+    width: 64px;
+    height: 64px;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: border-color var(--duration-fast);
+    flex-shrink: 0;
+  }
+
+  .product-page__thumb.is-active,
+  .product-page__thumb:hover {
+    border-color: var(--color-gold);
+  }
+
+  .product-page__thumb-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .product-page__info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+  }
+
+  .product-page__vendor {
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .product-page__title {
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+  }
+
+  /* Option selector */
+  .product-page__option {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+
+  .product-page__option-label {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 0.88rem;
+  }
+
+  .product-page__option-values {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+  }
+
+  .product-page__swatch {
+    padding: var(--space-sm) var(--space-md);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    color: var(--color-text-muted);
+    transition: all var(--duration-fast);
+    cursor: pointer;
+  }
+
+  .product-page__swatch.is-active,
+  .product-page__swatch:hover {
+    border-color: var(--color-gold);
+    color: var(--color-gold);
+    background: color-mix(in srgb, var(--color-gold) 8%, transparent);
+  }
+
+  .product-page__actions {
+    display: flex;
+    gap: var(--space-md);
+    align-items: stretch;
+  }
+
+  .product-page__atc {
+    flex: 1;
+  }
+
+  .product-page__trust {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    flex-wrap: wrap;
+  }
+
+  .product-page__desc,
+  .product-page__fits {
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .product-page__desc-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: var(--space-md);
+  }
+
+  .product-page__desc-body,
+  .product-page__fits-list {
+    font-size: 0.92rem;
+    line-height: 1.7;
+    color: var(--color-text-muted);
+  }
+
+  .product-page__desc-body p,
+  .product-page__fits-list p {
+    margin-bottom: var(--space-md);
+  }
+
+  .product-page__related-heading {
+    font-size: clamp(1.2rem, 2vw, 1.6rem);
+  }
+
+  .product-page__related-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-lg);
+  }
+
+  @media (max-width: 959px) {
+    .product-page__related-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .product-page__related-grid {
+      grid-template-columns: 1fr;
+      max-width: 400px;
+      margin-inline: auto;
+    }
+  }
+
+  /* Rich text defaults */
+  .rte ul { list-style: disc; padding-left: 1.5em; }
+  .rte ol { list-style: decimal; padding-left: 1.5em; }
+  .rte a { color: var(--color-gold); text-decoration: underline; }
+</style>
+
+<script>
+  /* Variant selector + quantity logic */
+  (function () {
+    var form = document.getElementById('product-form');
+    if (!form) return;
+
+    /* Product JSON for variant lookup */
+    var productJSON = {{ product | json }};
+    var variants = productJSON.variants;
+
+    /* Swatch clicks → update selected variant */
+    var swatches = form.querySelectorAll('.product-page__swatch');
+    swatches.forEach(function (swatch) {
+      swatch.addEventListener('click', function () {
+        var optionName  = this.dataset.optionName;
+        var optionValue = this.dataset.optionValue;
+
+        /* Update active state */
+        this.closest('.product-page__option-values')
+            .querySelectorAll('.product-page__swatch')
+            .forEach(function (s) { s.classList.remove('is-active'); });
+        this.classList.add('is-active');
+
+        /* Update label */
+        var label = document.getElementById('selected-' + optionName.toLowerCase().replace(/\s+/g, '-'));
+        if (label) label.textContent = optionValue;
+
+        /* Find matching variant */
+        var selected = {};
+        form.querySelectorAll('.product-page__swatch.is-active').forEach(function (s) {
+          selected[s.dataset.optionName] = s.dataset.optionValue;
+        });
+
+        var match = variants.find(function (v) {
+          return productJSON.options.every(function (opt, i) {
+            return v.options[i] === selected[opt];
+          });
+        });
+
+        if (match) {
+          form.querySelector('[name="id"]').value = match.id;
+
+          /* Update price */
+          var currentEl  = document.querySelector('.price__current');
+          var compareEl  = document.querySelector('.price__compare');
+          if (currentEl) currentEl.textContent = '₹' + (match.price / 100).toLocaleString('en-IN');
+          if (compareEl) {
+            if (match.compare_at_price && match.compare_at_price > match.price) {
+              compareEl.textContent = '₹' + (match.compare_at_price / 100).toLocaleString('en-IN');
+              compareEl.style.display = '';
+            } else {
+              compareEl.style.display = 'none';
+            }
+          }
+
+          /* Update ATC button */
+          var atcBtn = form.querySelector('.product-page__atc');
+          if (match.available) {
+            atcBtn.disabled = false;
+            atcBtn.textContent = 'Add to Cart';
+          } else {
+            atcBtn.disabled = true;
+            atcBtn.textContent = 'Sold Out';
+          }
+
+          /* Update URL without reload */
+          var url = new URL(window.location.href);
+          url.searchParams.set('variant', match.id);
+          history.replaceState(null, '', url.toString());
+        }
+      });
+    });
+
+    /* Quantity +/- buttons */
+    var qtyInput = form.querySelector('.qty__input');
+    form.querySelectorAll('[data-qty-change]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var change = parseInt(this.dataset.qtyChange, 10);
+        var newVal = Math.max(1, parseInt(qtyInput.value, 10) + change);
+        qtyInput.value = newVal;
+      });
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Product Page",
+  "tag": "section",
+  "class": "section-main-product",
+  "settings": []
+}
+{% endschema %}
